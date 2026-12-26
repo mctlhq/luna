@@ -39,6 +39,10 @@ pub const PROTOCOL_VERSION: &str = "2025-11-25";
 const BODY_TIMEOUT: Duration = Duration::from_secs(5);
 const DEVICE_TIMEOUT: Duration = Duration::from_millis(250);
 
+/// An answer repeats the id, so a longer one could push a correct answer over
+/// the output limit. Clients use numbers or UUIDs.
+const MAX_ID: usize = 1024;
+
 const PARSE_ERROR: i32 = -32700;
 const INVALID_REQUEST: i32 = -32600;
 const INTERNAL_ERROR: i32 = -32603;
@@ -431,6 +435,13 @@ impl<'a> Kind<'a> {
         };
         if object.get("jsonrpc").and_then(Value::as_str) != Some("2.0") {
             return Err(invalid("jsonrpc must be \"2.0\""));
+        }
+        if object
+            .get("id")
+            .and_then(Value::as_str)
+            .is_some_and(|id| id.len() > MAX_ID)
+        {
+            return Err(invalid("id is longer than 1024 bytes"));
         }
         let id_is_valid = |id: &Value| id.is_string() || id.is_i64() || id.is_u64();
         match (object.get("method"), object.get("id")) {

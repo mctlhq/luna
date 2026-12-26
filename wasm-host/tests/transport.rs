@@ -350,6 +350,20 @@ async fn an_answer_to_another_request_is_refused() {
 }
 
 #[tokio::test]
+async fn an_id_that_could_overflow_the_answer_is_refused() {
+    let stand = stand(Guest::default());
+    // This guest accepts everything, so a request that reaches it gives 500.
+    for (id, status) in [
+        ("x".repeat(1024), 500),
+        ("x".repeat(1025), 400),
+        ("ж".repeat(513), 400),
+    ] {
+        let body = json!({"jsonrpc": "2.0", "id": id, "method": "ping"}).to_string();
+        assert_eq!(stand.send("POST", headers(), body).await.0, status);
+    }
+}
+
+#[tokio::test]
 async fn an_answer_that_is_not_json_rpc_is_refused() {
     let good = r#"{"jsonrpc":"2.0","id":7,"result":{}}"#;
     for (message, status) in [
