@@ -196,7 +196,8 @@ struct Refusal {
     status: StatusCode,
     code: i32,
     message: &'static str,
-    id: Value,
+    /// MCP allows no `null` here: an answer to an unknown request has no id.
+    id: Option<Value>,
 }
 
 fn refuse(status: StatusCode, message: &'static str) -> Refusal {
@@ -204,20 +205,20 @@ fn refuse(status: StatusCode, message: &'static str) -> Refusal {
         status,
         code: REFUSED,
         message,
-        id: Value::Null,
+        id: None,
     }
 }
 
 impl IntoResponse for Refusal {
     fn into_response(self) -> Response {
-        let mut response = json_response(
-            self.status,
-            &json!({
-                "jsonrpc": "2.0",
-                "id": self.id,
-                "error": {"code": self.code, "message": self.message},
-            }),
-        );
+        let mut body = json!({
+            "jsonrpc": "2.0",
+            "error": {"code": self.code, "message": self.message},
+        });
+        if let Some(id) = self.id {
+            body["id"] = id;
+        }
+        let mut response = json_response(self.status, &body);
         let extra = match self.status {
             StatusCode::UNAUTHORIZED => Some((header::WWW_AUTHENTICATE, "Bearer")),
             StatusCode::METHOD_NOT_ALLOWED => Some((header::ALLOW, "POST")),
@@ -286,7 +287,7 @@ impl Server {
             status,
             code: INTERNAL_ERROR,
             message,
-            id: kind.id().cloned().unwrap_or(Value::Null),
+            id: kind.id().cloned(),
         };
 
         let input = serde_json::to_vec(&GuestRequest {

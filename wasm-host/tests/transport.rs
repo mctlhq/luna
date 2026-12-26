@@ -258,7 +258,7 @@ async fn malformed_messages_do_not_reach_the_guest() {
             (status.as_u16(), &reply["error"]["code"]),
             (400, &json!(code))
         );
-        assert_eq!(reply["id"], Value::Null);
+        assert!(reply.get("id").is_none());
     }
     assert_eq!(stand.send("POST", headers(), "\u{fffd}").await.0, 400);
     assert_eq!(stand.send("POST", headers(), &b"\xff\xfe"[..]).await.0, 400);

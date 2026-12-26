@@ -41,15 +41,15 @@ impl Default for Limits {
     fn default() -> Self {
         Self {
             // Compiled code can take 40 times the size of a crafted file, and
-            // that memory is outside `memory_bytes`. The MCP guest has 146 KB.
+            // that memory is outside `memory_bytes`. The MCP guest has about 150 KB.
             module_bytes: 1024 * 1024,
             memory_bytes: 8 * 1024 * 1024,
             table_elements: 4096,
             input_bytes: 64 * 1024,
             output_bytes: 64 * 1024,
             manifest_bytes: 8 * 1024,
-            // Measured: the MCP guest needs 0.3 million for a normal call and 24
-            // million for the densest 64 KiB message.
+            // Measured: the MCP guest needs 0.3 million for a normal call and about
+            // 33 million for the densest 64 KiB message.
             fuel: 40_000_000,
             fuel_slice: 200_000,
             stack_bytes: 256 * 1024,
