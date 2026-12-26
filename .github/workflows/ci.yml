@@ -50,6 +50,10 @@ jobs:
       - name: cargo test
         run: cargo test --workspace --locked
 
+      # The only code behind the optional feature is Luna's side of the host.
+      - name: cargo build with WASM extensions
+        run: cargo build --locked -p luna-yandexmidi --features wasm-plugins
+
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"

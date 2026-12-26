@@ -28,6 +28,11 @@ zip = "2"
 tar = "0.4"
 libc = "0.2"
 notify = "8"
+luna-wasm-host = { path = "wasm-host", optional = true }
+
+[features]
+# Sandboxed WASM extensions. Off by default; see docs/WASM_EXTENSIONS.md.
+wasm-plugins = ["dep:luna-wasm-host"]
 
 [dev-dependencies]
 tower = { version = "0.5", features = ["util"] }
@@ -36,6 +41,7 @@ tower = { version = "0.5", features = ["util"] }
 resolver = "2"
 members = [
     ".",
+    "wasm-host",
     "stations/yandexmicro",
     "stations/yandexmini",
     "stations/yandexmini3",

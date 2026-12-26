@@ -1,0 +1,28 @@
+[package]
+name = "luna-wasm-host"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+description = "Optional sandboxed WASM extension host for Luna"
+
+[dependencies]
+anyhow = "1"
+axum = "0.7"
+http-body-util = "0.1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+tokio = { version = "1", features = ["net", "rt", "sync", "time"] }
+toml = "0.8"
+tracing = "0.1"
+uuid = { version = "1", features = ["v4"] }
+# No `wat`: the host accepts binary modules only. No SIMD, no memory64.
+wasmi = { version = "=2.0.6", default-features = false, features = ["std", "validate", "stable", "auto-dispatch"] }
+
+[dev-dependencies]
+tokio = { version = "1", features = ["full", "test-util"] }
+tower = { version = "0.5", features = ["util"] }
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+http-body = "1"
+wat = "1"

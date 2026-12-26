@@ -56,6 +56,9 @@ mod providers;
 mod quasar_volume;
 #[path = "volume_io.rs"]
 mod volume_io;
+#[cfg(feature = "wasm-plugins")]
+#[path = "wasm_extensions.rs"]
+mod wasm_extensions;
 #[path = "yam_binary.rs"]
 mod yam_binary;
 #[path = "yam_lua.rs"]
@@ -7197,6 +7200,8 @@ async fn run_gateway(station: Option<StationSpec>) -> Result<()> {
     }
     if !web.ui && !web.api {
         tracing::info!("web interface is disabled");
+        #[cfg(feature = "wasm-plugins")]
+        wasm_extensions::start(&app);
         std::future::pending::<()>().await;
     }
     let mut router = Router::new();
@@ -7353,6 +7358,8 @@ async fn run_gateway(station: Option<StationSpec>) -> Result<()> {
         .layer(TraceLayer::new_for_http());
     let l = TcpListener::bind(&args.listen).await?;
     tracing::info!("web UI: http://{}", args.listen);
+    #[cfg(feature = "wasm-plugins")]
+    wasm_extensions::start(&app);
     let clock_poll = app
         .clock
         .as_ref()
